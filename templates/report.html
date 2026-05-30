@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- The title and description are updated by JS once data loads -->
+  <meta name="description" content="GitScope analysis report for {{ username }} — developer score, language breakdown, and repository insights." />
+  <title>{{ username }} — GitScope Report</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="page-report">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SITE HEADER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <header class="site-header" role="banner">
+    <div class="header-inner container">
+      <a href="/" class="logo" aria-label="GitScope home">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">GitScope</span>
+      </a>
+      <a href="/" class="btn btn-outline btn-sm" id="new-search-btn">← New Search</a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       LOADING STATE (visible until data arrives)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="loading-state" class="loading-overlay" role="status" aria-live="polite" aria-label="Loading profile analysis">
+    <div class="loading-inner">
+      <div class="loading-rings" aria-hidden="true">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+      </div>
+      <p class="loading-label">Analysing <strong id="loading-username">{{ username }}</strong>…</p>
+      <p class="loading-sub">Fetching repositories, computing score</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       ERROR STATE (shown on API failure)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="error-state" class="error-overlay" role="alert" hidden>
+    <div class="error-inner container">
+      <div class="error-code" aria-hidden="true">⚠</div>
+      <h1 class="error-title" id="error-title">Something went wrong</h1>
+      <p class="error-message" id="error-message"></p>
+      <a href="/" class="btn btn-primary">Try another username</a>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       MAIN REPORT CONTENT (hidden until data loads)
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main id="report-content" class="report-main" hidden aria-label="Profile analysis report">
+    <div class="container">
+
+      <!-- ╔══════════════════════════════════════════════════════════════════
+           ║  SECTION 1 — PROFILE CARD
+           ╚═════════════════════════════════════════════════════════════════ -->
+      <section class="profile-card report-section" aria-labelledby="profile-section-heading">
+        <h2 id="profile-section-heading" class="sr-only">Profile</h2>
+
+        <div class="profile-layout">
+
+          <!-- Avatar -->
+          <div class="avatar-wrap" aria-hidden="true">
+            <img id="profile-avatar" src="" alt="" class="profile-avatar" width="96" height="96" loading="lazy" />
+            <div class="avatar-ring"></div>
+          </div>
+
+          <!-- Info -->
+          <div class="profile-info">
+            <h1 class="profile-name" id="profile-name">—</h1>
+            <p class="profile-login">
+              <a id="profile-login-link" href="#" target="_blank" rel="noopener" class="accent-link">@<span id="profile-login-text">—</span></a>
+            </p>
+            <p class="profile-bio" id="profile-bio"></p>
+
+            <!-- Pill badges: location / blog / twitter -->
+            <div class="profile-badges" id="profile-badges" role="list"></div>
+          </div><!-- /.profile-info -->
+
+          <!-- Stats row -->
+          <div class="profile-stats" role="list" aria-label="Profile statistics">
+            <div class="profile-stat" role="listitem">
+              <span class="profile-stat-num" id="stat-followers">—</span>
+              <span class="profile-stat-label">Followers</span>
+            </div>
+            <div class="profile-stat-divider" aria-hidden="true"></div>
+            <div class="profile-stat" role="listitem">
+              <span class="profile-stat-num" id="stat-following">—</span>
+              <span class="profile-stat-label">Following</span>
+            </div>
+            <div class="profile-stat-divider" aria-hidden="true"></div>
+            <div class="profile-stat" role="listitem">
+              <span class="profile-stat-num" id="stat-repos">—</span>
+              <span class="profile-stat-label">Repos</span>
+            </div>
+            <div class="profile-stat-divider" aria-hidden="true"></div>
+            <div class="profile-stat" role="listitem">
+              <span class="profile-stat-num" id="stat-age">—</span>
+              <span class="profile-stat-label">On GitHub</span>
+            </div>
+          </div><!-- /.profile-stats -->
+
+        </div><!-- /.profile-layout -->
+      </section>
+
+
+      <!-- ╔══════════════════════════════════════════════════════════════════
+           ║  SECTION 2 — DEVELOPER SCORE CARD
+           ╚═════════════════════════════════════════════════════════════════ -->
+      <section class="score-card report-section" aria-labelledby="score-heading">
+        <h2 id="score-heading" class="section-label">Developer Score</h2>
+
+        <div class="score-layout">
+
+          <!-- Big score number + arc -->
+          <div class="score-display" aria-label="Score">
+            <div class="score-arc-wrap">
+              <svg class="score-arc" viewBox="0 0 120 120" role="img" aria-labelledby="score-arc-label">
+                <title id="score-arc-label">Score arc</title>
+                <!-- Track -->
+                <circle class="arc-track" cx="60" cy="60" r="52" fill="none" stroke-width="8"/>
+                <!-- Progress (stroke-dasharray set by JS) -->
+                <circle
+                  id="score-arc-progress"
+                  class="arc-progress"
+                  cx="60" cy="60" r="52"
+                  fill="none" stroke-width="8"
+                  stroke-dasharray="0 327"
+                  stroke-dashoffset="81.75"
+                  stroke-linecap="round"
+                  transform="rotate(-90 60 60)"
+                />
+              </svg>
+              <div class="score-center">
+                <span class="score-number" id="score-number">—</span>
+                <span class="score-grade" id="score-grade">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verdict + breakdown -->
+          <div class="score-details">
+            <p class="score-verdict" id="score-verdict"></p>
+
+            <div class="score-breakdown" role="list" aria-label="Score breakdown">
+              <!-- Each item rendered by JS -->
+            </div>
+          </div>
+
+        </div><!-- /.score-layout -->
+      </section>
+
+
+      <!-- ╔══════════════════════════════════════════════════════════════════
+           ║  SECTION 3 — LANGUAGE INTELLIGENCE
+           ╚═════════════════════════════════════════════════════════════════ -->
+      <section class="language-section report-section" aria-labelledby="lang-heading">
+        <h2 id="lang-heading" class="section-label">Language Intelligence</h2>
+
+        <div class="language-charts">
+
+          <!-- Left: by repo count -->
+          <div class="lang-chart-block">
+            <h3 class="lang-chart-title">By Repository Count</h3>
+            <div class="lang-bars" id="lang-bars-count" role="list" aria-label="Languages by repository count"></div>
+          </div>
+
+          <!-- Right: by bytes (repo size proxy) -->
+          <div class="lang-chart-block">
+            <h3 class="lang-chart-title">By Estimated Size (KB)</h3>
+            <div class="lang-bars" id="lang-bars-bytes" role="list" aria-label="Languages by estimated size"></div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ╔══════════════════════════════════════════════════════════════════
+           ║  SECTION 4 — REPOSITORY HIGHLIGHTS
+           ╚═════════════════════════════════════════════════════════════════ -->
+      <section class="highlights-section report-section" aria-labelledby="highlights-heading">
+        <h2 id="highlights-heading" class="section-label">Repository Highlights</h2>
+
+        <div class="highlights-grid">
+          <!-- Most starred -->
+          <div class="highlight-card" id="highlight-starred" aria-label="Most starred repository">
+            <div class="highlight-tag">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" width="12" height="12">
+                <path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.873 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/>
+              </svg>
+              Most Starred
+            </div>
+            <div class="highlight-card-content" id="starred-repo-content">
+              <div class="skeleton-block" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Most recent -->
+          <div class="highlight-card" id="highlight-recent" aria-label="Most recently active repository">
+            <div class="highlight-tag">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" width="12" height="12">
+                <path d="M1.5 8a6.5 6.5 0 1113 0 6.5 6.5 0 01-13 0zM8 0a8 8 0 100 16A8 8 0 008 0zm.5 4.75a.75.75 0 00-1.5 0v3.5l2.25 2.25a.75.75 0 001.06-1.06L8.5 7.56V4.75z"/>
+              </svg>
+              Most Recent
+            </div>
+            <div class="highlight-card-content" id="recent-repo-content">
+              <div class="skeleton-block" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ╔══════════════════════════════════════════════════════════════════
+           ║  SECTION 5 — INSIGHTS PANEL
+           ╚═════════════════════════════════════════════════════════════════ -->
+      <section class="insights-section report-section" aria-labelledby="insights-heading">
+        <h2 id="insights-heading" class="section-label">Insights</h2>
+        <ul class="insights-list" id="insights-list" role="list" aria-label="Generated insights">
+          <!-- Populated by JS -->
+        </ul>
+      </section>
+
+
+      <!-- ╔══════════════════════════════════════════════════════════════════
+           ║  SECTION 6 — FULL REPOSITORY TABLE
+           ╚═════════════════════════════════════════════════════════════════ -->
+      <section class="repos-section report-section" aria-labelledby="repos-heading">
+        <div class="repos-header">
+          <h2 id="repos-heading" class="section-label">All Repositories</h2>
+          <div class="repo-summary" id="repo-summary"></div>
+        </div>
+
+        <!-- Sort controls -->
+        <div class="sort-controls" role="group" aria-label="Sort repositories by">
+          <span class="sort-label">Sort by:</span>
+          <button class="sort-btn active" data-sort="stars" type="button" aria-pressed="true">Stars</button>
+          <button class="sort-btn" data-sort="forks" type="button" aria-pressed="false">Forks</button>
+          <button class="sort-btn" data-sort="pushed" type="button" aria-pressed="false">Last Push</button>
+          <button class="sort-btn" data-sort="name" type="button" aria-pressed="false">Name</button>
+        </div>
+
+        <!-- Table wrapper for overflow scrolling on mobile -->
+        <div class="table-wrap" role="region" aria-label="Repository table" tabindex="0">
+          <table class="repo-table" id="repo-table" aria-label="Repositories">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Description</th>
+                <th scope="col">Language</th>
+                <th scope="col">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.873 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg>
+                  Stars
+                </th>
+                <th scope="col">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12" aria-hidden="true"><path d="M5 3.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 2.122a2.25 2.25 0 10-1.5 0v.878A2.25 2.25 0 005.75 8.5h1.5v2.128a2.251 2.251 0 101.5 0V8.5h1.5a2.25 2.25 0 002.25-2.25v-.878a2.25 2.25 0 10-1.5 0v.878a.75.75 0 01-.75.75h-4.5A.75.75 0 015 6.25v-.878zm3.75 7.378a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm3-8.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
+                  Forks
+                </th>
+                <th scope="col">Last Push</th>
+              </tr>
+            </thead>
+            <tbody id="repo-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Show More button -->
+        <div class="show-more-wrap" id="show-more-wrap" hidden>
+          <button class="btn btn-outline" id="show-more-btn" type="button">
+            Show more repositories
+          </button>
+        </div>
+
+      </section><!-- /.repos-section -->
+
+    </div><!-- /.container -->
+  </main><!-- /#report-content -->
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p class="footer-text">
+        GitScope — Built with Flask &amp; the GitHub REST API.
+        Not affiliated with GitHub, Inc.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Pass the Jinja username to JS via a data attribute -->
+  <script>
+    // The username is injected server-side so JS knows what to fetch
+    window.GITSCOPE_USERNAME = "{{ username }}";
+  </script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

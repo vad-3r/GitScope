@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GitScope — Instantly analyse any GitHub profile. Get language stats, a developer score, repository insights, and more." />
+  <title>GitScope — GitHub Profile Analyser</title>
+
+  <!-- Google Fonts: Space Grotesk (headings) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="page-index">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       HEADER / NAVIGATION
+  ════════════════════════════════════════════════════════════════════════ -->
+  <header class="site-header" role="banner">
+    <div class="header-inner container">
+      <a href="/" class="logo" aria-label="GitScope home">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">GitScope</span>
+      </a>
+      <nav class="header-nav" aria-label="Site navigation">
+        <a href="https://github.com" target="_blank" rel="noopener" class="nav-link">GitHub</a>
+        <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener" class="nav-link">API Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       HERO SECTION
+  ════════════════════════════════════════════════════════════════════════ -->
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-heading">
+
+      <!-- Decorative animated grid background -->
+      <div class="hero-grid" aria-hidden="true"></div>
+
+      <!-- Floating accent orbs for depth -->
+      <div class="orb orb-1" aria-hidden="true"></div>
+      <div class="orb orb-2" aria-hidden="true"></div>
+
+      <div class="hero-content container">
+
+        <!-- Eyebrow label -->
+        <div class="hero-eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Powered by GitHub REST API v3
+        </div>
+
+        <h1 id="hero-heading" class="hero-title">
+          Decode any<br />
+          <span class="accent-text">GitHub profile</span><br />
+          in seconds.
+        </h1>
+
+        <p class="hero-subtitle">
+          GitScope analyses public repositories, scores developer activity,
+          and surfaces insights that a resume can't show.
+        </p>
+
+        <!-- ── Search Form ────────────────────────────────────────────── -->
+        <form
+          id="analyse-form"
+          class="search-form"
+          role="search"
+          aria-label="Analyse a GitHub profile"
+          novalidate
+        >
+          <div class="search-input-wrapper">
+            <!-- GitHub mark icon inside the input -->
+            <svg class="search-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+
+            <input
+              id="username-input"
+              type="text"
+              name="username"
+              class="search-input"
+              placeholder="Enter GitHub username…"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-label="GitHub username"
+              aria-describedby="search-error"
+              maxlength="39"
+              required
+            />
+
+            <button
+              id="analyse-btn"
+              type="submit"
+              class="btn btn-primary"
+              aria-label="Analyse profile"
+            >
+              <span class="btn-text">Analyse</span>
+              <!-- Spinner shown during loading -->
+              <svg class="btn-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" stroke-dasharray="31.4 31.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Inline error message area (hidden by default) -->
+          <p id="search-error" class="search-error" role="alert" aria-live="polite" hidden></p>
+        </form>
+
+        <!-- Example quick-links -->
+        <div class="example-links" aria-label="Example profiles">
+          <span class="examples-label">Try:</span>
+          <button class="example-btn" data-username="torvalds" type="button">torvalds</button>
+          <button class="example-btn" data-username="gvanrossum" type="button">gvanrossum</button>
+          <button class="example-btn" data-username="sindresorhus" type="button">sindresorhus</button>
+        </div>
+
+      </div><!-- /.hero-content -->
+    </section><!-- /.hero -->
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         FEATURES SECTION
+    ════════════════════════════════════════════════════════════════════ -->
+    <section class="features" aria-labelledby="features-heading">
+      <div class="container">
+
+        <h2 id="features-heading" class="section-heading">What GitScope reveals</h2>
+        <p class="section-subheading">
+          Beyond follower counts and contribution graphs.
+        </p>
+
+        <div class="features-grid">
+
+          <!-- Feature 1 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Developer Score</h3>
+            <p class="feature-desc">
+              A weighted heuristic score (0–100) grading language diversity,
+              activity recency, documentation, community traction, and
+              profile completeness.
+            </p>
+          </article>
+
+          <!-- Feature 2 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Language Intelligence</h3>
+            <p class="feature-desc">
+              Two visualisations — repos per language and kilobytes per
+              language — show the true technology fingerprint, not just
+              what GitHub highlights.
+            </p>
+          </article>
+
+          <!-- Feature 3 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Actionable Insights</h3>
+            <p class="feature-desc">
+              Auto-generated plain-English observations drawn directly
+              from repository data — the kind of context a recruiter
+              can't extract from a raw profile page.
+            </p>
+          </article>
+
+        </div><!-- /.features-grid -->
+      </div><!-- /.container -->
+    </section><!-- /.features -->
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         STATS TICKER — social proof numbers
+    ════════════════════════════════════════════════════════════════════ -->
+    <section class="stats-bar" aria-label="Platform statistics">
+      <div class="container">
+        <div class="stats-bar-inner">
+          <div class="stat-item">
+            <span class="stat-num">100M+</span>
+            <span class="stat-label">GitHub developers</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-num">100</span>
+            <span class="stat-label">repos analysed per scan</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-num">5</span>
+            <span class="stat-label">scoring dimensions</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-num">0</span>
+            <span class="stat-label">data stored or tracked</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /#main-content -->
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p class="footer-text">
+        GitScope — Built with Flask &amp; the GitHub REST API.
+        Not affiliated with GitHub, Inc.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
