@@ -6,17 +6,17 @@
 
 ## **📸 Screenshots**
 
-![][image1]
+<img width="200" height="148" alt="image" src="assets/Landing.png" />
 
-![][image2]
+<img width="200" height="148" alt="image" src="assets/report_1.png" />
 
-![][image3]
+<img width="200" height="148" alt="image" src="assets/report_2.png" />
 
-![][image4]
+<img width="200" height="148" alt="image" src="assets/report_3.png" />
 
-![][image5]
+<img width="200" height="148" alt="image" src="assets/report_4.png" />
 
-![][image6]
+<img width="200" height="148" alt="image" src="assets/report_5.png" />
 
 ---
 
